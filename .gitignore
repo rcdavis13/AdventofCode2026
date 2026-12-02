@@ -1,0 +1,7 @@
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+2026/*/input.txt
+
