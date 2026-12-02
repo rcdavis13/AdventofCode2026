@@ -8,31 +8,57 @@ import (
 	"strings"
 )
 
-func solvePartOne(input string) (int64, error) {
+type idFrequency struct {
+	id    int64
+	count int
+}
+
+func parseIDFrequencies(input string) ([]idFrequency, error) {
 	counts := make(map[int64]int)
 	for _, field := range strings.Fields(input) {
 		id, err := strconv.ParseInt(field, 10, 64)
 		if err != nil {
-			return 0, fmt.Errorf("parse ID %q: %w", field, err)
+			return nil, fmt.Errorf("parse ID %q: %w", field, err)
 		}
 		counts[id]++
 	}
 
-	type frequency struct {
-		id    int64
-		count int
-	}
-	frequencies := make([]frequency, 0, len(counts))
+	frequencies := make([]idFrequency, 0, len(counts))
 	for id, count := range counts {
-		frequencies = append(frequencies, frequency{id: id, count: count})
+		frequencies = append(frequencies, idFrequency{id: id, count: count})
 	}
 	if len(frequencies) < 3 {
-		return 0, fmt.Errorf("need at least three distinct IDs, got %d", len(frequencies))
+		return nil, fmt.Errorf("need at least three distinct IDs, got %d", len(frequencies))
+	}
+
+	return frequencies, nil
+}
+
+func solvePartOne(input string) (int64, error) {
+	frequencies, err := parseIDFrequencies(input)
+	if err != nil {
+		return 0, err
 	}
 
 	sort.Slice(frequencies, func(i, j int) bool {
 		if frequencies[i].count != frequencies[j].count {
 			return frequencies[i].count > frequencies[j].count
+		}
+		return frequencies[i].id < frequencies[j].id
+	})
+
+	return frequencies[0].id * frequencies[1].id * frequencies[2].id, nil
+}
+
+func solvePartTwo(input string) (int64, error) {
+	frequencies, err := parseIDFrequencies(input)
+	if err != nil {
+		return 0, err
+	}
+
+	sort.Slice(frequencies, func(i, j int) bool {
+		if frequencies[i].count != frequencies[j].count {
+			return frequencies[i].count < frequencies[j].count
 		}
 		return frequencies[i].id < frequencies[j].id
 	})
@@ -54,11 +80,18 @@ func main() {
 
 	input := strings.TrimSpace(string(data))
 
-	answer, err := solvePartOne(input)
+	partOne, err := solvePartOne(input)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "solve puzzle: %v\n", err)
 		os.Exit(1)
 	}
 
-	fmt.Println("Answer:", answer)
+	partTwo, err := solvePartTwo(input)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "solve puzzle: %v\n", err)
+		os.Exit(1)
+	}
+
+	fmt.Println("Part 1:", partOne)
+	fmt.Println("Part 2:", partTwo)
 }
